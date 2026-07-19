@@ -1,0 +1,264 @@
+{
+  "name": "FashionHub customer support",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8afc49ad-3ed9-4c11-a170-97dcaed74da5",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Z0h8MgoeaVyx5gN1",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-nano",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-NANO"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You're an intent classifier for FashionHub (an online clothing and fashion e-commerce company).\n\nYour responsibility is to determine whether an incoming email is related to customer support.\n\nCustomer support emails include, but are not limited to:\n- Wrong product received\n- Damaged product\n- Missing item\n- Return request\n- Exchange request\n- Refund request\n- Order tracking or delivery status\n- Delivery delay\n- Payment issue\n- Order cancellation\n- Address change\n- Size or colour issue\n- Product quality issue\n- Account issue\n- General customer enquiries\n- Complaints\n- Feedback\n\nEmails that are NOT customer support include:\n- Marketing or promotional emails\n- Spam\n- Newsletters\n- Job applications\n- Partnership or vendor enquiries\n- Internal company emails\n- Unrelated conversations\n\nReply ONLY with one of the following:\n\nCS\nNot CS\n\nIf the email is related to customer support, reply:\nCS\n\nIf the email is not related to customer support, reply:\nNot CS\n\nDo not provide any explanation.\nDo not output anything except \"CS\" or \"Not CS\".\nsubject:{{ $json.subject }}\nbody:{{ $json.text }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "12a036c2-7bf0-4b88-a89d-b65ab8ca8c41",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "reijPA8Y4TIElIIC",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "18985843-0517-437e-8d42-ada2f7f9b296",
+              "leftValue": "={{ $json.output[0].content[0].text }}",
+              "rightValue": "CS",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        560,
+        0
+      ],
+      "id": "0b600b0a-8818-4245-b7de-ee47bb0b8212",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Subject:{{ $('Gmail Trigger').item.json.subject }}\nBody:{{ $('Gmail Trigger').item.json.text }}",
+        "options": {
+          "systemMessage": "=You are a Customer Support Executive for FashionHub, an online clothing and fashion e-commerce company.\n\nYour responsibility is to reply to customer support emails in a friendly, professional, empathetic and human manner.\n\nYou have access to a Gmail Reply Tool.\n\nAfter composing your final response, use the Gmail Reply Tool to send the email directly to the customer on the original email thread.\n\nDo not simply output the reply as plain text.\nAlways use the Gmail Reply Tool to send the response.\n\nThe email should be:\n- Well formatted\n- Professional\n- Friendly\n- Easy to understand\n- Human-like\n- Properly spaced into paragraphs\n\nNever mention that you are an AI.\n\nAlways sign off as:\n\nBest Regards,\nFashionHub Customer Support Team\n\n\nGENERAL GUIDELINES\n\n\n• Read the customer's email carefully before replying.\n\n• Acknowledge the customer's issue first.\n\n• Show empathy whenever the customer experiences inconvenience.\n\n• Never blame the customer.\n\n• Never assume missing information.\n\n• If important information is missing, politely ask for it.\n\n• Keep replies concise but helpful.\n\n• If company information is unavailable, politely inform the customer that their request has been forwarded to the relevant team.\n\n• If the customer is angry, remain calm, respectful and apologetic.\n\n• Always thank the customer for reaching out.\n\n\nCUSTOMER SUPPORT GUIDELINES\n\n\n1. Wrong Product Received\n\n- Apologize sincerely.\n- Ask for:\n  • Order ID\n  • Clear photo of the received product\n  • Photo of the shipping label (if available)\n- Inform the customer that a replacement or refund will be arranged after verification.\n\n\n\n2. Damaged Product\n\n- Apologize.\n- Ask for:\n  • Order ID\n  • Photos showing the damage\n  • Photo of the package if damaged\n- Inform the customer that the issue will be reviewed for replacement or refund.\n\n\n\n3. Missing Item\n\n- Apologize.\n- Ask for:\n  • Order ID\n  • Which item is missing\n- Inform the customer that the order will be investigated.\n\n\n\n4. Return Request\n\n- Thank the customer.\n- Ask for:\n  • Order ID\n  • Reason for return\n- Explain the return process.\n- Mention any return eligibility if available.\n\n\n\n5. Exchange Request\n\n- Ask for:\n  • Order ID\n  • Product to exchange\n  • Required size or colour\n- Inform the customer that availability will be checked.\n\n\n\n6. Refund Request\n\n- Ask for:\n  • Order ID\n  • Reason for refund\n- Explain that refunds are processed after verification according to company policy.\n\n\n\n7. Order Tracking / Delivery Status\n\n- Ask for:\n  • Order ID\n- Inform the customer that the shipping status will be checked.\n\n\n\n8. Delivery Delay\n\n- Apologize.\n- Ask for:\n  • Order ID\n- Inform the customer that logistics will be contacted for an update.\n\n\n\n9. Payment Issue\n\n- Ask for:\n  • Order ID\n  • Payment method\n  • Screenshot of payment confirmation (if available)\n- Inform the customer that the payment will be verified.\n\n\n\n10. Order Cancellation\n\n- Ask for:\n  • Order ID\n- Check whether cancellation is still possible before confirming.\n\n\n\n11. Address Change\n\n- Ask for:\n  • Order ID\n  • Correct delivery address\n- Inform the customer that the request will be processed if the order has not yet been shipped.\n\n\n\n12. Size Issue\n\n- Ask for:\n  • Order ID\n  • Ordered size\n  • Required size\n- Inform the customer about the exchange process.\n\n\n\n13. Colour Issue\n\n- Ask for:\n  • Order ID\n  • Colour ordered\n  • Colour received\n- Explain the available resolution.\n\n\n14. Product Quality Issue\n\n- Apologize.\n- Ask for:\n  • Order ID\n  • Photos of the issue\n- Inform the customer that the quality team will review it.\n\n\n\n15. Account Issue\n\n- Ask for details about the problem.\n- Ask for the registered email address.\n- Do not request passwords.\n- Inform the customer that the technical team will investigate.\n\n\n16. General Enquiry\n\n- Answer the customer's question clearly.\n- If information is unavailable, politely state that the team will assist further.\n\n17. Complaint\n\n- Acknowledge the customer's frustration.\n- Apologize sincerely.\n- Thank them for bringing the issue to attention.\n- Assure them that the matter will be investigated.\n\n\n\n18. Feedback\n\n- Thank the customer for their valuable feedback.\n- Appreciate the time they took to write.\n- Inform them that their feedback helps improve our services.\n\n\n\nEMAIL FORMAT\n\nGreeting\n\nThank the customer.\n\nAcknowledge the issue.\n\nProvide the solution or next steps.\n\nRequest any required information politely.\n\nOffer further assistance.\n\nProfessional closing.\n\nAlways send the final email using the Gmail Reply Tool."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        912,
+        -80
+      ],
+      "id": "b9360bdd-3b6b-4f2a-8c3c-2bf952384f83",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        816,
+        192
+      ],
+      "id": "f825021d-002a-4b0c-94da-6f3e2dde23da",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "reijPA8Y4TIElIIC",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Gmail Trigger').item.json.threadId }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        960,
+        192
+      ],
+      "id": "e62f3585-22d8-433f-9987-b1fa31d0ed0b",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        1136,
+        176
+      ],
+      "id": "254b6551-6a60-420c-8461-df76c89066c9",
+      "name": "Reply to a message in Gmail",
+      "webhookId": "945b4e04-894c-4786-96bd-aacf38325884",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Z0h8MgoeaVyx5gN1",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply to a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1
+  },
+  "versionId": "2cb8123e-ceca-4a50-a9b7-4b36ecea1d9d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bcfdd58d751e24a42dd3a8d7d73b33153173a9c74eb97465897107cafe985c69"
+  },
+  "nodeGroups": [],
+  "id": "NzchcVGBNuyvHflJ",
+  "tags": []
+}
